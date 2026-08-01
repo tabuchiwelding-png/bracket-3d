@@ -3,70 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>595T ブラケット 3DCAD</title>
+<title>595T 下部工ブラケット 3DCAD</title>
 <style>
 /* ===== CSS変数 ===== */
 :root{
-  --bg:#0d1117; --panel:#161b22; --border:#30363d;
-  --text:#e6edf3; --sub:#8b949e; --accent:#58a6ff;
-  --steel:#9aa5b1; --anchor:#c9a227;
+  --bg:#eef2f7; --panel:#ffffff; --border:#c8d2df;
+  --text:#16202e; --sub:#5c6b80; --accent:#0b6bcb;
+  --c-base:#4a7fb5; --c-uflg:#3fa66a; --c-lflg:#e08a2e;
+  --c-rib:#8a63c7; --c-hoso:#d9c033; --c-eye:#d94f4f;
+  --c-anchor:#c9a227; --c-dbl:#2fb5c4;
   --fs-s:10px; --fs-m:12px; --fs-l:14px;
+  --r:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:-apple-system,"Hiragino Sans",sans-serif;touch-action:none}
 #c{position:fixed;inset:0;display:block}
+
 /* ===== ヘッダー ===== */
-#hdr{position:fixed;top:0;left:0;right:0;padding:8px 12px;
-  background:rgba(13,17,23,.85);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--border);z-index:10;
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#hdr h1{font-size:var(--fs-l);font-weight:600}
-#hdr .rev{font-size:var(--fs-s);color:var(--sub)}
-/* ===== ボタン ===== */
-.btn{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:8px;
-  background:var(--panel);color:var(--text);font-size:var(--fs-m);font-weight:600}
-.btn.on{background:var(--accent);border-color:var(--accent);color:#0d1117}
-#bar{position:fixed;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-  background:rgba(13,17,23,.85);backdrop-filter:blur(8px);border-top:1px solid var(--border);
-  z-index:10;display:flex;gap:8px;overflow-x:auto}
-#bar .btn{flex:0 0 auto}
-/* ===== 情報パネル ===== */
-#info{position:fixed;top:52px;right:8px;width:216px;max-height:60vh;overflow-y:auto;
-  background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:10px;
-  z-index:9;font-size:var(--fs-s)}
-#info summary{min-height:44px;display:flex;align-items:center;padding:0 12px;
-  font-size:var(--fs-m);font-weight:600;cursor:pointer;list-style:none}
-#info summary::after{content:"▾";margin-left:auto;color:var(--sub)}
-#info[open] summary::after{content:"▴"}
-#info .body{padding:0 12px 12px;line-height:1.7;color:var(--sub)}
-#info .body b{color:var(--text)}
-#info .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--border);padding:2px 0}
-#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);
-  background:var(--panel);border:1px solid var(--border);border-radius:8px;
-  padding:8px 14px;font-size:var(--fs-m);z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+#hdr{position:fixed;top:0;left:0;right:0;padding:8px 12px;z-index:10;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+#hdr h1{font-size:var(--fs-l);font-weight:700;letter-spacing:.02em}
+#hdr .rev{font-size:var(--fs-s);color:var(--sub);margin-left:auto}
+
+/* ===== 部材セレクタ ===== */
+#sel{position:fixed;top:46px;left:8px;z-index:9;display:flex;gap:6px}
+.tab{min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:var(--r);
+  background:var(--panel);color:var(--text);font-size:var(--fs-m);font-weight:700}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== 凡例 ===== */
+#lg{position:fixed;top:46px;right:8px;width:196px;max-height:56vh;overflow-y:auto;z-index:9;
+  background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:0 4px 16px rgba(20,40,70,.10)}
+#lg summary{min-height:44px;display:flex;align-items:center;padding:0 12px;
+  font-size:var(--fs-m);font-weight:700;list-style:none;cursor:pointer}
+#lg summary::after{content:"▾";margin-left:auto;color:var(--sub)}
+#lg[open] summary::after{content:"▴"}
+#lg .body{padding:0 8px 8px}
+.item{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 4px;
+  border-radius:6px;font-size:var(--fs-s);line-height:1.35}
+.item:active{background:#e6eef8}
+.item.off{opacity:.35}
+.sw{width:14px;height:14px;border-radius:4px;flex:0 0 auto;border:1px solid rgba(0,0,0,.15)}
+.item .nm{font-weight:700}
+.item .dm{color:var(--sub);font-size:9px}
+
+/* ===== ツールバー ===== */
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:10;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);display:flex;gap:6px;overflow-x:auto}
+.btn{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--border);
+  border-radius:var(--r);background:var(--panel);color:var(--text);
+  font-size:var(--fs-m);font-weight:700}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+#toast{position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:20;
+  background:var(--text);color:#fff;border-radius:8px;padding:8px 14px;
+  font-size:var(--fs-m);font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <div id="hdr">
-  <h1>595T 下部工ブラケット 3DCAD</h1>
-  <span class="rev" id="rev">REV 1.0.0</span>
+  <h1>595T 下部工ブラケット</h1>
+  <span class="rev" id="rev"></span>
 </div>
 
-<details id="info" open>
-  <summary id="infoTitle">595T-UA1（上層 上り線）</summary>
-  <div class="body" id="infoBody"></div>
+<div id="sel">
+  <button class="tab on" id="tUA">UA1 上層</button>
+  <button class="tab" id="tLA">LA1 下層</button>
+</div>
+
+<details id="lg" open>
+  <summary>部材一覧（タップで表示切替）</summary>
+  <div class="body" id="lgBody"></div>
 </details>
 
 <div id="bar">
-  <button class="btn on" id="bUA">UA1</button>
-  <button class="btn" id="bLA">LA1</button>
-  <button class="btn on" id="bAnchor">アンカー</button>
-  <button class="btn" id="bWire">ワイヤ</button>
-  <button class="btn" id="bExplode">分解</button>
-  <button class="btn" id="bReset">視点↺</button>
+  <button class="btn" data-v="iso">等角</button>
+  <button class="btn" data-v="front">正面</button>
+  <button class="btn" data-v="side">側面</button>
+  <button class="btn" data-v="top">平面</button>
+  <button class="btn" id="bExp">分解</button>
+  <button class="btn" id="bWire">線画</button>
+  <button class="btn" id="bPier">橋脚</button>
 </div>
 
 <div id="toast"></div>
@@ -74,310 +98,508 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 "use strict";
-/* ===== 定数・バージョン ===== */
-const APP_VERSION="1.0.0";
-document.getElementById("rev").textContent="REV "+APP_VERSION;
+/* ===================================================================
+   595T 下部工ブラケット 3DCAD
+   座標系： X = 幅方向（リブ割付 866／フランジ 1490）
+            Y = 鉛直（ベースPL 1530）
+            Z = 橋軸方向・張出（UA1 883 / LA1 959）ベース前面が Z=0
+   =================================================================== */
+const APP_VERSION = "2.0.0";
+document.getElementById("rev").textContent = "REV " + APP_VERSION;
 
-/* ===== 図面寸法データ（mm・部材表準拠） =====
-   座標系: X=橋軸直角(幅950方向), Y=鉛直(高1530方向), Z=橋軸(張出883/959方向)
-   ベースPLは橋脚面(Z=0)に密着、張出はZ+方向 */
-const SPEC={
- UA1:{
-  name:"595T-UA1（上層 上り線）",
-  base:{w:950,h:1530,t:32,mat:"SM490YB"},         // BASE PL 1530x32x950
-  uflg:{proj:883,t:22,len:1490},                   // U-FLG PL 883x22x1490
-  lflg:{proj:883,t:22,len:1490},                   // L-FLG PL 883x22x1490
-  lflgTaper:{tipH:32.5,rootDrop:433,tipLen:188},   // 側面: 先端433/413..188..32.5
-  ribs:[{h:413,t:22,d:866},{h:413,t:22,d:866},     // 2-RIB 413x22x866
-        {h:863,t:22,d:866},{h:863,t:22,d:866}],    // 2-RIB 863x22x866
-  hoso:{h:30,t:22,d:866,n:4},                      // 4-補強PL 30x22x866
-  eye:{w:441,t:22,h:478,hole:24.5,n:2},            // 2-アイPL 441x22x478
-  eye2:{w:180,t:19,h:168,n:2},                     // 2-補強PL 180x19x168
-  anchor:{dia:38,len:720?670:670,L:670,hole:42,nut:"M36",teichaku:570,n:18,
-          bolt:"D38×670 (SD345)"},
-  holes:{cols:[329+20+22-329, 0,0], // placeholder replaced below
-         colX:[-329-164/2-22, 0, 329+164/2+22], rows:7, pitchTop:100},
-  // 正面図: 孔φ42 3列(①②③)×行A..G等 18孔。列間: 329+22+164+22+329 (866内)
-  colX:[-(164/2+22+329/2)-0, 0, 0],
-  info:[["BASE PL","1530×32×950 SM490YB"],["U-FLG PL","883×22×1490"],
-        ["L-FLG PL","883×22×1490"],["RIB PL","413/863×22×866 ×4"],
-        ["補強PL","30×22×866 ×4"],["アイPL","441×22×478 ×2"],
-        ["アンカー","D38×670 ×18 (SD345)"],["ナット","M36 ゆるみ止め ×18"],
-        ["削孔","φ48 / 定着長570"],["材質","特記なきSM400A・R50"],
-        ["めっき","溶融亜鉛 HDZT77"]]
- },
- LA1:{
-  name:"595T-LA1（下層 下り線）",
-  base:{w:950,h:1530,t:36,mat:"SM490YB"},          // BASE PL 1530x36x950
-  uflg:{proj:959,t:22,len:1490},                   // U-FLG PL 959x22x1490
-  lflg:{proj:480,t:22,len:1490},                   // L-FLG PL 480x22x1490
-  lflgTaper:{tipH:36.5,rootDrop:480,tipLen:229},
-  ribs:[{h:939,t:22,d:866},{h:939,t:22,d:866},
-        {h:939,t:22,d:866},{h:939,t:22,d:866}],    // 4-RIB 939x22x866
-  hoso:{h:30,t:22,d:866,n:4},
-  eye:{w:687,t:22,h:478,hole:24.5,n:2},            // 2-アイPL 687x22x478
-  eye2:{w:216,t:19,h:216,n:2},
-  anchor:{dia:41,L:720,hole:45,nut:"M39",teichaku:615,n:18,
-          bolt:"D41×720 (SD345)"},
-  info:[["BASE PL","1530×36×950 SM490YB"],["U-FLG PL","959×22×1490"],
-        ["L-FLG PL","480×22×1490"],["RIB PL","939×22×866 ×4"],
-        ["補強PL","30×22×866 ×4"],["アイPL","687×22×478 ×2"],
-        ["アンカー","D41×720 ×18 (SD345)"],["ナット","M39 ゆるみ止め ×18"],
-        ["削孔","φ51 / 定着長615"],["材質","特記なきSM400A・R50"],
-        ["めっき","溶融亜鉛 HDZT77"]]
- }
+/* ===== 部材仕様（図面 部材表 準拠・mm） ===== */
+const SPEC = {
+  UA1: {
+    label: "595T-UA1（上層／上り線）",
+    base : { w:950,  h:1530, t:32, dim:"1530×32×950 SM490YB" },
+    uflg : { proj:883, t:22, w:1490, dim:"883×22×1490" },
+    lflg : { proj:883, t:22, w:1490, dim:"883×22×1490" },
+    // 側面図：先端☆593／根元下がり 433／先端側 188／端部 32.5
+    prof : { rootH:433, tipH:188, edge:32.5, tip:593 },
+    ribIn : { h:863, t:22, d:866, dim:"863×22×866 ×2" },   // 中央2枚（間隔164）
+    ribOut: { h:413, t:22, d:866, dim:"413×22×866 ×2" },   // 外側2枚
+    hoso  : { h:30,  t:22, d:866, dim:"30×22×866 ×4" },
+    eye   : { w:441, t:22, h:478, hole:24.5, thru:true, dim:"441×22×478 ×2" },
+    eyeR  : { w:180, t:19, h:168, dim:"180×19×168 ×2" },
+    anc   : { dia:38, L:670, drill:48, teichaku:570, nut:"M36", n:18,
+              dim:"D38×670 ×18 (SD345)" },
+    dbl   : { w:1350, h:300, t:22, dim:"1350×300 当て板" },
+    bevel : "レ形 5(10)/45°・すみ肉7・FP"
+  },
+  LA1: {
+    label: "595T-LA1（下層／下り線）",
+    base : { w:950,  h:1530, t:36, dim:"1530×36×950 SM490YB" },
+    uflg : { proj:959, t:22, w:1490, dim:"959×22×1490" },
+    lflg : { proj:480, t:22, w:1490, dim:"480×22×1490" },
+    prof : { rootH:480, tipH:229, edge:36.5, tip:576 },
+    ribIn : { h:939, t:22, d:866, dim:"939×22×866 ×2" },
+    ribOut: { h:939, t:22, d:866, dim:"939×22×866 ×2" },
+    hoso  : { h:30,  t:22, d:866, dim:"30×22×866 ×4" },
+    eye   : { w:687, t:22, h:478, hole:24.5, thru:false, dim:"687×22×478 ×2" },
+    eyeR  : { w:216, t:19, h:216, dim:"216×19×216 ×2" },
+    anc   : { dia:41, L:720, drill:51, teichaku:615, nut:"M39", n:18,
+              dim:"D41×720 ×18 (SD345)" },
+    dbl   : { w:1340, h:300, t:22, dim:"1340×300 当て板" },
+    bevel : "レ形 10(10)/60°・すみ肉7・FP"
+  }
 };
 
-/* ===== Three.js 基本 ===== */
-const canvas=document.getElementById("c");
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x0d1117);
-const camera=new THREE.PerspectiveCamera(45,1,10,50000);
+/* リブX位置：20|22|329|22|164|22|329|22|20 → 中央±93、外側±444 */
+const RIB_X = { in:[-93, 93], out:[-444, 444] };
 
-scene.add(new THREE.AmbientLight(0xffffff,.55));
-const d1=new THREE.DirectionalLight(0xffffff,.85);d1.position.set(1500,2500,2000);scene.add(d1);
-const d2=new THREE.DirectionalLight(0x88aaff,.3);d2.position.set(-1500,-500,-1000);scene.add(d2);
-
-/* マテリアル */
-const M={
- steel:new THREE.MeshStandardMaterial({color:0x9aa5b1,metalness:.75,roughness:.35}),
- steel2:new THREE.MeshStandardMaterial({color:0x8892a0,metalness:.75,roughness:.4}),
- anchor:new THREE.MeshStandardMaterial({color:0xc9a227,metalness:.6,roughness:.45}),
- nut:new THREE.MeshStandardMaterial({color:0xb08d1f,metalness:.7,roughness:.35}),
- conc:new THREE.MeshStandardMaterial({color:0x3a3f47,roughness:.95,metalness:0}),
- cement:new THREE.MeshStandardMaterial({color:0x5c6470,roughness:.9})
+/* ===== 部材カラー ===== */
+const COLOR = {
+  base :0x4a7fb5, uflg :0x3fa66a, lflg :0xe08a2e, ribIn:0x8a63c7,
+  ribOut:0xa383d8, hoso :0xd9c033, eye  :0xd94f4f, eyeR :0xe88080,
+  anc  :0xc9a227, dbl  :0x2fb5c4, pier :0xb9c0c9
 };
-const edgeMat=new THREE.LineBasicMaterial({color:0x30363d});
 
-let root=new THREE.Group();scene.add(root);
-let parts=[];            // {mesh, explodeDir}
-let wire=false, showAnchor=true, exploded=false, current="UA1";
+/* ===== Three.js セットアップ ===== */
+const canvas   = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene  = new THREE.Scene();
+scene.background = new THREE.Color(0xeef2f7);
+scene.fog = new THREE.Fog(0xeef2f7, 6000, 22000);
+const camera = new THREE.PerspectiveCamera(42, 1, 10, 60000);
 
-function box(w,h,d,mat){
-  const g=new THREE.BoxGeometry(w,h,d);
-  const m=new THREE.Mesh(g,mat);
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeMat));
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa8bb, 0.85));
+const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(2200,3200,2600);
+const fil = new THREE.DirectionalLight(0xffffff, 0.35); fil.position.set(-2400,900,-1800);
+const rim = new THREE.DirectionalLight(0xdce8ff, 0.30); rim.position.set(0,-2000,1500);
+scene.add(key, fil, rim);
+
+/* グリッド床 */
+const grid = new THREE.GridHelper(12000, 24, 0xa9b6c6, 0xd2dae4);
+grid.position.y = -1400;
+scene.add(grid);
+
+const edgeMat = new THREE.LineBasicMaterial({color:0x1b2837, transparent:true, opacity:0.42});
+
+function mat(hex, opts){
+  return new THREE.MeshStandardMaterial(Object.assign({
+    color:hex, metalness:0.45, roughness:0.42, flatShading:false
+  }, opts||{}));
+}
+
+/* ===== ジオメトリ生成ヘルパ ===== */
+
+/* 2Dプロファイル（YZ平面）をX方向に厚さ t で押し出す＝縦板（リブ・アイPL） */
+function plateYZ(points, t, material, holes){
+  const shape = new THREE.Shape();
+  shape.moveTo(points[0][0], points[0][1]);
+  for(let i=1;i<points.length;i++) shape.lineTo(points[i][0], points[i][1]);
+  shape.closePath();
+  if(holes) for(const h of holes){
+    const p = new THREE.Path();
+    p.absarc(h[0], h[1], h[2], 0, Math.PI*2, true);
+    shape.holes.push(p);
+  }
+  const g = new THREE.ExtrudeGeometry(shape, {depth:t, bevelEnabled:false});
+  // shape は (x=Z, y=Y)、押し出し方向を X に回す
+  g.rotateY(Math.PI/2);
+  g.translate(0, 0, 0);
+  const m = new THREE.Mesh(g, material);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), edgeMat));
   return m;
 }
-function addPart(mesh,dir){root.add(mesh);parts.push({mesh,dir,base:mesh.position.clone()});}
 
-/* ===== ブラケット生成 ===== */
-function build(key){
-  current=key;
-  scene.remove(root);root=new THREE.Group();scene.add(root);parts=[];
-  const S=SPEC[key];
-  const B=S.base;
+/* 直方体（開先チャンファ付き） */
+function slab(w, h, d, material, chamfer){
+  const g = new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(g, material);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat));
+  return m;
+}
 
-  /* 橋脚コンクリート（背景） */
-  const pier=box(B.w+800,B.h+800,600,M.conc);
-  pier.position.set(0,0,-300-B.t/2-2);
-  root.add(pier);
+/* 開先（レ形）の可視化：板端に貼る三角プリズム */
+function bevelWedge(len, t, angleDeg, rootFace, material){
+  // 断面：厚さ t のうち rootFace を残し、残りを angle で開先
+  const bh = t - rootFace;
+  const bw = bh / Math.tan(angleDeg*Math.PI/180);
+  const shape = new THREE.Shape();
+  shape.moveTo(0,0); shape.lineTo(bw,0); shape.lineTo(0,bh); shape.closePath();
+  const g = new THREE.ExtrudeGeometry(shape, {depth:len, bevelEnabled:false});
+  const m = new THREE.Mesh(g, material);
+  return m;
+}
 
-  /* BASE PL: 幅950(X)×高1530(Y)×厚(Z) */
-  const base=box(B.w,B.h,B.t,M.steel);
-  base.position.set(0,0,0);
-  addPart(base,new THREE.Vector3(0,0,-1));
+/* ===== ルート ===== */
+let root = new THREE.Group();
+scene.add(root);
 
-  const zFace=B.t/2;                     // ベース前面
-  const topY=B.h/2, botY=-B.h/2;
+let parts = [];        // {key, mesh, dir, name, dim, color}
+let pierMesh = null;
+let state = { model:"UA1", wire:false, exploded:false, pier:true, hidden:{} };
 
-  /* U-FLG: 上端水平板 幅1490(X)? → 図面: UFLG 883x22x1490 (張出883, 長1490)
-     長1490はX方向(ベース幅950より広い→左右へ張出270ずつ) */
-  const uf=S.uflg;
-  const uflg=box(uf.len,uf.t,uf.proj,M.steel);
-  uflg.position.set(0,topY-uf.t/2,zFace+uf.proj/2);
-  addPart(uflg,new THREE.Vector3(0,1,0));
+function reg(key, mesh, dir, name, dim){
+  mesh.userData.key = key;
+  root.add(mesh);
+  parts.push({key, mesh, dir:dir.clone(), home:mesh.position.clone(), name, dim,
+              color:COLOR[key] !== undefined ? COLOR[key] : 0x888888});
+}
 
-  /* L-FLG: 下側テーパ板（側面図: 先端へ跳ね上がり）。簡略化: 傾斜板 */
-  const lf=S.lflg, tp=S.lflgTaper;
-  // 根元(Z=zFace, Y=topY-tp.rootDrop) → 先端(Z=zFace+lf.proj, Y=topY-tp.tipLen付近)
-  const rootYc=topY-tp.rootDrop;
-  const tipYc=topY-tp.tipLen-tp.tipH;
-  const dz=lf.proj, dy=tipYc-rootYc;
-  const L=Math.sqrt(dz*dz+dy*dy);
-  const lflg=box(lf.len,lf.t,L,M.steel);
-  lflg.position.set(0,(rootYc+tipYc)/2,zFace+dz/2);
-  lflg.rotation.x=Math.atan2(dy,dz);
-  addPart(lflg,new THREE.Vector3(0,-1,.3));
+/* ===== モデル構築 ===== */
+function build(modelKey){
+  state.model = modelKey;
+  scene.remove(root);
+  root = new THREE.Group();
+  scene.add(root);
+  parts = [];
 
-  /* RIB: 縦板 厚22(X)×高(Y)×奥行866(Z)。4枚: 内側2枚(高863/939)は間隔164中心、外側2枚(413/939)は329外 */
-  // 正面図: 20|22|329|22|164|22|329|22|20 → リブX位置: ±(164/2+22/2)=±93, ±(164/2+22+329+22/2)=±444
-  const ribX=[-444,-93,93,444];
-  const ribOrder=[0,2,3,1]; // 外,内,内,外 → spec ribs順序調整
-  const ribsSorted=[S.ribs[0],S.ribs[2],S.ribs[3],S.ribs[1]];
-  ribsSorted.forEach((r,i)=>{
-    const rib=box(r.t,r.h,r.d,M.steel2);
-    rib.position.set(ribX[i],topY-uf.t-r.h/2,zFace+r.d/2);
-    addPart(rib,new THREE.Vector3(Math.sign(ribX[i])||0,0,1));
+  const S = SPEC[modelKey];
+  const B = S.base, U = S.uflg, L = S.lflg, P = S.prof;
+
+  const topY  = B.h/2;          //  765
+  const botY  = -B.h/2;         // -765
+  const z0    = B.t/2;          // ベース前面
+
+  /* --- 橋脚コンクリート --- */
+  pierMesh = slab(B.w+1400, B.h+1400, 700,
+    mat(COLOR.pier, {metalness:0.05, roughness:0.95, transparent:true, opacity:0.55}));
+  pierMesh.position.set(0, -100, -350 - B.t/2);
+  pierMesh.visible = state.pier;
+  root.add(pierMesh);
+
+  /* --- ダブリングプレート（当て板：ベース裏の橋脚面に先付け） --- */
+  const D = S.dbl;
+  const dbl = slab(D.w, D.h, D.t, mat(COLOR.dbl));
+  dbl.position.set(0, topY - 260, -B.t/2 - D.t/2);
+  reg("dbl", dbl, new THREE.Vector3(0,0,-1), "ダブリングPL", D.dim);
+
+  /* --- BASE PL（橋脚面に密着する縦板） --- */
+  const base = slab(B.w, B.h, B.t, mat(COLOR.base));
+  base.position.set(0, 0, 0);
+  reg("base", base, new THREE.Vector3(0,0,-1), "ベースPL", B.dim);
+
+  /* --- U-FLG（上フランジ：水平に張出） --- */
+  const uflg = slab(U.w, U.t, U.proj, mat(COLOR.uflg));
+  uflg.position.set(0, topY - U.t/2, z0 + U.proj/2);
+  reg("uflg", uflg, new THREE.Vector3(0,1,0), "上フランジPL", U.dim);
+
+  /* --- L-FLG（下フランジ：根元 rootH 下がり → 先端 tipH へ立ち上がる傾斜板） --- */
+  const yRoot = topY - P.rootH;
+  const yTip  = topY - P.tipH;
+  const dz = L.proj, dy = yTip - yRoot;
+  const Llen = Math.hypot(dz, dy);
+  const lflg = slab(L.w, L.t, Llen, mat(COLOR.lflg));
+  lflg.position.set(0, (yRoot + yTip)/2, z0 + dz/2);
+  lflg.rotation.x = -Math.atan2(dy, dz);
+  reg("lflg", lflg, new THREE.Vector3(0,-1,0.35), "下フランジPL", L.dim);
+
+  /* --- RIB（上下フランジ間に挟まる縦板・側面は台形／三角形状） ---
+     プロファイル（z, y）：根元上端 → 先端上端 → 先端下端 → 根元下端
+     上端は U-FLG 下面、下端は L-FLG 上面（傾斜）に沿う */
+  function ribProfile(depth){
+    const yTop   = topY - U.t;                    // U-FLG 下面
+    const yBotR  = yRoot + L.t/2;                 // 根元側 L-FLG 上面
+    const slope  = dy / dz;                       // 下フランジ勾配
+    const yBotT  = yBotR + slope * depth;         // 先端側 L-FLG 上面
+    return [
+      [0,      yTop ],
+      [depth,  yTop ],
+      [depth,  yBotT],
+      [0,      yBotR]
+    ];
+  }
+  const RIBS = [
+    {x:RIB_X.in[0],  s:S.ribIn,  k:"ribIn",  n:"中リブPL"},
+    {x:RIB_X.in[1],  s:S.ribIn,  k:"ribIn",  n:"中リブPL"},
+    {x:RIB_X.out[0], s:S.ribOut, k:"ribOut", n:"外リブPL"},
+    {x:RIB_X.out[1], s:S.ribOut, k:"ribOut", n:"外リブPL"}
+  ];
+  RIBS.forEach((r, i) => {
+    const prof = ribProfile(r.s.d);
+    const m = plateYZ(prof, r.s.t, mat(COLOR[r.k]));
+    m.position.set(r.x - r.s.t/2, 0, z0);
+    reg(r.k, m, new THREE.Vector3(Math.sign(r.x), 0, 0.25), r.n + (i<2?"（中央）":"（外側）"), r.s.dim);
   });
 
-  /* 補強PL 30x22x866: リブ下端の小板 ×4 */
-  ribsSorted.forEach((r,i)=>{
-    const h=box(S.hoso.t,S.hoso.h,S.hoso.d,M.steel2);
-    h.position.set(ribX[i],topY-uf.t-r.h-S.hoso.h/2,zFace+S.hoso.d/2);
-    addPart(h,new THREE.Vector3(0,-1,0));
+  /* --- 補強PL（リブ下端に沿う細板） --- */
+  const H = S.hoso;
+  RIBS.forEach(r => {
+    const slope = dy / dz;
+    const yb = yRoot + L.t/2 + slope * H.d/2;
+    const m = slab(H.t + 120, H.h, H.d, mat(COLOR.hoso));
+    m.position.set(r.x, yb - H.h/2 - 6, z0 + H.d/2);
+    m.rotation.x = -Math.atan2(dy, dz);
+    reg("hoso", m, new THREE.Vector3(0,-1,0), "補強PL", H.dim);
   });
 
-  /* アイPL(吊り孔φ24.5) ×2: U-FLG上の縦板、左右対称 X=±300付近 */
-  const e=S.eye;
-  for(const sx of[-1,1]){
-    const shape=new THREE.Shape();
-    shape.moveTo(-e.w/2,0);shape.lineTo(e.w/2,0);
-    shape.lineTo(e.w/2,e.h*.55);shape.lineTo(0,e.h);shape.lineTo(-e.w/2,e.h*.55);
-    shape.closePath();
-    const hole=new THREE.Path();
-    hole.absarc(0,e.h-90,e.hole/2+8,0,Math.PI*2,true);
-    shape.holes.push(hole);
-    const g=new THREE.ExtrudeGeometry(shape,{depth:e.t,bevelEnabled:false});
-    const mesh=new THREE.Mesh(g,M.steel);
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeMat));
-    mesh.rotation.y=Math.PI/2;
-    mesh.position.set(sx*300-e.t/2*0,topY,zFace+uf.proj*0.45);
-    mesh.position.x=sx*300;
-    addPart(mesh,new THREE.Vector3(0,1,0));
+  /* --- アイPL（吊りピース）：中央リブ間 164 に挟み込む ---
+     UA1 = 上フランジを貫通して突出／LA1 = フランジ下に納まる */
+  const E = S.eye;
+  const eyeZ0 = z0 + U.proj*0.30;
+  const yTopIn = topY - U.t;
+  const hUp    = E.thru ? E.h*0.42 : 0;           // 上フランジ上への突出量
+  const eyeProf = [
+    [0,          yTopIn - E.h*0.55],
+    [E.w*0.30,   yTopIn + hUp*0.55],
+    [E.w*0.50,   topY + hUp],
+    [E.w*0.70,   yTopIn + hUp*0.55],
+    [E.w,        yTopIn - E.h*0.55],
+    [E.w,        yTopIn - E.h*0.78],
+    [0,          yTopIn - E.h*0.78]
+  ];
+  const holeZ = E.w*0.50;
+  const holeY = topY + hUp - Math.max(70, E.hole*2.6);
+  const eye = plateYZ(eyeProf, E.t, mat(COLOR.eye),
+                      [[holeZ, holeY, E.hole/2]]);
+  eye.position.set(-E.t/2, 0, eyeZ0);
+  reg("eye", eye, new THREE.Vector3(0,1,0), "アイPL（吊り）", E.dim + " 孔φ24.5");
+
+  /* --- アイPL補強（両面当て） --- */
+  const ER = S.eyeR;
+  for(const sx of [-1, 1]){
+    const m = slab(ER.t, ER.h, ER.w, mat(COLOR.eyeR));
+    m.position.set(sx * (E.t/2 + ER.t/2), holeY - ER.h*0.15, eyeZ0 + holeZ - ER.w*0.1);
+    reg("eyeR", m, new THREE.Vector3(sx, 0.4, 0), "アイPL補強", ER.dim);
   }
 
-  /* アンカーボルト 3列×6段=18本 + ナット・座金 */
-  const a=S.anchor;
-  const colX2=[-(164/2+22+329/2+11),0,(164/2+22+329/2+11)]; // 列①②③ ≒ ±340,0
-  const rowsY=[];
-  // 正面図行: 上から100基点、ピッチ約200×6段(A..G中18孔=3列×6段)
-  const pitch=(B.h-2*220)/5;
-  for(let i=0;i<6;i++)rowsY.push(topY-220-i*pitch);
-  const anchorGroup=new THREE.Group();
-  const nutGeo=new THREE.CylinderGeometry(a.dia*0.95,a.dia*0.95,a.dia*0.8,6);
-  const wshGeo=new THREE.CylinderGeometry(a.dia*1.15,a.dia*1.15,8,24);
-  const rodGeo=new THREE.CylinderGeometry(a.dia/2,a.dia/2,a.L,16);
-  for(const cx of colX2)for(const ry of rowsY){
-    const rod=new THREE.Mesh(rodGeo,M.anchor);
-    rod.rotation.x=Math.PI/2;
-    // 定着長ぶん橋脚内、残りが前面突出
-    const stick=a.L-a.teichaku;
-    rod.position.set(cx,ry,zFace-a.teichaku+a.L/2 - B.t);
-    anchorGroup.add(rod);
-    const wsh=new THREE.Mesh(wshGeo,M.nut);
-    wsh.rotation.x=Math.PI/2;
-    wsh.position.set(cx,ry,zFace+8);
-    anchorGroup.add(wsh);
-    const nut=new THREE.Mesh(nutGeo,M.nut);
-    nut.rotation.x=Math.PI/2;
-    nut.position.set(cx,ry,zFace+12+a.dia*0.4);
-    anchorGroup.add(nut);
-    const nut2=new THREE.Mesh(nutGeo,M.nut);   // ゆるみ止めダブルナット
-    nut2.rotation.x=Math.PI/2;
-    nut2.position.set(cx,ry,zFace+12+a.dia*1.3);
-    anchorGroup.add(nut2);
+  /* --- 開先（レ形）可視化：上フランジ根元・リブ端部 --- */
+  const bevMat = mat(0xff5a3c, {metalness:0.1, roughness:0.6,
+                                transparent:true, opacity:0.85});
+  const angle = (modelKey === "UA1") ? 45 : 60;
+  const wedge = bevelWedge(U.w*0.98, U.t, angle, 10, bevMat);
+  wedge.rotation.y = Math.PI/2;
+  wedge.position.set(-U.w*0.49, topY - U.t, z0 + 2);
+  reg("bevel", wedge, new THREE.Vector3(0,0,1), "開先（レ形）", S.bevel);
+
+  /* --- アンカーボルト 3列×6段＝18本 --- */
+  const A = S.anc;
+  const ancG = new THREE.Group();
+  const colX = [-340, 0, 340];
+  const rowY = [];
+  const pitch = (B.h - 2*230) / 5;
+  for(let i=0;i<6;i++) rowY.push(topY - 230 - i*pitch);
+
+  const rodG = new THREE.CylinderGeometry(A.dia/2, A.dia/2, A.L, 18);
+  const nutG = new THREE.CylinderGeometry(A.dia*0.92, A.dia*0.92, A.dia*0.85, 6);
+  const wshG = new THREE.CylinderGeometry(A.dia*1.18, A.dia*1.18, 9, 26);
+  const ancMat = mat(COLOR.anc, {metalness:0.8, roughness:0.28});
+  const drillG = new THREE.CylinderGeometry(A.drill/2, A.drill/2, A.teichaku, 20);
+  const drillMat = mat(0x8f9aa6, {metalness:0.05, roughness:0.95,
+                                  transparent:true, opacity:0.30});
+
+  for(const cx of colX) for(const ry of rowY){
+    const stick = A.L - A.teichaku;
+    const rod = new THREE.Mesh(rodG, ancMat);
+    rod.rotation.x = Math.PI/2;
+    rod.position.set(cx, ry, z0 + stick - B.t - A.L/2 + A.L - A.teichaku);
+    rod.position.z = (z0 + stick) - A.L/2;
+    ancG.add(rod);
+
+    const drill = new THREE.Mesh(drillG, drillMat);
+    drill.rotation.x = Math.PI/2;
+    drill.position.set(cx, ry, -B.t/2 - A.teichaku/2);
+    ancG.add(drill);
+
+    const wsh = new THREE.Mesh(wshG, ancMat);
+    wsh.rotation.x = Math.PI/2;
+    wsh.position.set(cx, ry, z0 + 6);
+    ancG.add(wsh);
+
+    for(let k=0;k<2;k++){                     // ゆるみ止めダブルナット
+      const nut = new THREE.Mesh(nutG, ancMat);
+      nut.rotation.x = Math.PI/2;
+      nut.position.set(cx, ry, z0 + 14 + A.dia*0.5 + k*A.dia*0.9);
+      ancG.add(nut);
+    }
   }
-  anchorGroup.visible=showAnchor;
-  root.add(anchorGroup);
-  root.userData.anchors=anchorGroup;
+  ancG.userData.key = "anc";
+  root.add(ancG);
+  parts.push({key:"anc", mesh:ancG, dir:new THREE.Vector3(0,0,1),
+              home:ancG.position.clone(),
+              name:"アンカーボルト", dim:A.dim + " / 削孔φ" + A.drill,
+              color:COLOR.anc});
 
-  applyWire();applyExplode();
-  updateInfo(S);
-  fitCamera();
+  applyAll();
+  renderLegend();
 }
 
-function updateInfo(S){
-  document.getElementById("infoTitle").textContent=S.name;
-  document.getElementById("infoBody").innerHTML=
-    S.info.map(r=>`<div class="row"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("");
-}
-
-/* ===== 表示切替 ===== */
-function applyWire(){
-  root.traverse(o=>{if(o.isMesh)o.material.wireframe=wire;});
-}
-function applyExplode(){
-  const k=exploded?260:0;
+/* ===== 表示制御 ===== */
+function applyAll(){
   for(const p of parts){
-    p.mesh.position.copy(p.base).addScaledVector(p.dir,k);
+    p.mesh.visible = !state.hidden[p.key];
+    p.mesh.position.copy(p.home)
+          .addScaledVector(p.dir, state.exploded ? 340 : 0);
+    p.mesh.traverse(o => { if(o.isMesh) o.material.wireframe = state.wire; });
   }
+  if(pierMesh) pierMesh.visible = state.pier;
 }
 
-/* ===== カメラ（カスタムタッチ操作） ===== */
-let camR=4200,camTheta=.7,camPhi=1.15;
-const target=new THREE.Vector3(0,0,450);
-function fitCamera(){camR=4200;camTheta=.7;camPhi=1.15;updateCam();}
+function renderLegend(){
+  const seen = {}, rows = [];
+  for(const p of parts){
+    if(seen[p.key]) continue;
+    seen[p.key] = 1;
+    rows.push(
+      `<div class="item${state.hidden[p.key]?" off":""}" data-k="${p.key}">`+
+      `<span class="sw" style="background:#${p.color.toString(16).padStart(6,"0")}"></span>`+
+      `<span><span class="nm">${p.name}</span><br><span class="dm">${p.dim}</span></span></div>`
+    );
+  }
+  const el = document.getElementById("lgBody");
+  el.innerHTML = rows.join("");
+  el.querySelectorAll(".item").forEach(n => {
+    n.onclick = () => {
+      const k = n.dataset.k;
+      state.hidden[k] = !state.hidden[k];
+      applyAll(); renderLegend();
+    };
+  });
+}
+
+/* ===== カメラ操作 ===== */
+let camR = 4600, camTh = 0.72, camPh = 1.16;
+const target = new THREE.Vector3(0, 0, 380);
+
 function updateCam(){
-  camPhi=Math.max(.15,Math.min(Math.PI-.15,camPhi));
-  camR=Math.max(1200,Math.min(15000,camR));
+  camPh = Math.max(0.08, Math.min(Math.PI - 0.08, camPh));
+  camR  = Math.max(900, Math.min(20000, camR));
   camera.position.set(
-    target.x+camR*Math.sin(camPhi)*Math.sin(camTheta),
-    target.y+camR*Math.cos(camPhi),
-    target.z+camR*Math.sin(camPhi)*Math.cos(camTheta));
+    target.x + camR*Math.sin(camPh)*Math.sin(camTh),
+    target.y + camR*Math.cos(camPh),
+    target.z + camR*Math.sin(camPh)*Math.cos(camTh));
   camera.lookAt(target);
 }
-let touches={}, lastDist=0, lastMid=null;
-canvas.addEventListener("touchstart",e=>{
-  for(const t of e.changedTouches)touches[t.identifier]={x:t.clientX,y:t.clientY};
-  const ids=Object.keys(touches);
-  if(ids.length===2){
-    const a=touches[ids[0]],b=touches[ids[1]];
-    lastDist=Math.hypot(a.x-b.x,a.y-b.y);
-    lastMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+const VIEWS = {
+  iso  : {r:4600, th: 0.72, ph:1.16},
+  front: {r:4200, th: 0.00, ph:Math.PI/2},
+  side : {r:4200, th: Math.PI/2, ph:Math.PI/2},
+  top  : {r:4200, th: 0.001, ph:0.06}
+};
+function setView(k){
+  const v = VIEWS[k]; if(!v) return;
+  camR = v.r; camTh = v.th; camPh = v.ph;
+  target.set(0, 0, 380);
+  updateCam();
+}
+
+/* タッチ（1本＝回転／2本＝ズーム＋パン、感度を抑制） */
+const tp = {};
+let pDist = 0, pMid = null, tapT = 0;
+
+canvas.addEventListener("touchstart", e => {
+  for(const t of e.changedTouches) tp[t.identifier] = {x:t.clientX, y:t.clientY};
+  const ids = Object.keys(tp);
+  if(ids.length === 2){
+    const a = tp[ids[0]], b = tp[ids[1]];
+    pDist = Math.hypot(a.x-b.x, a.y-b.y);
+    pMid  = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+  } else if(ids.length === 1){
+    const now = Date.now();
+    if(now - tapT < 300) setView("iso");     // ダブルタップでフィット
+    tapT = now;
   }
-},{passive:false});
-canvas.addEventListener("touchmove",e=>{
+}, {passive:false});
+
+canvas.addEventListener("touchmove", e => {
   e.preventDefault();
-  const ids=Object.keys(touches);
-  if(ids.length===1){
-    const t=e.changedTouches[0],p=touches[t.identifier];
-    if(!p)return;
-    camTheta-=(t.clientX-p.x)*.006;
-    camPhi-=(t.clientY-p.y)*.006;
-    p.x=t.clientX;p.y=t.clientY;
-  }else if(ids.length===2){
-    for(const t of e.changedTouches){const p=touches[t.identifier];if(p){p.x=t.clientX;p.y=t.clientY;}}
-    const a=touches[ids[0]],b=touches[ids[1]];
-    const dist=Math.hypot(a.x-b.x,a.y-b.y);
-    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-    camR*=lastDist/dist;
-    if(lastMid){
-      const s=camR*.0012;
-      const right=new THREE.Vector3().crossVectors(camera.up,new THREE.Vector3().subVectors(camera.position,target).normalize());
-      target.addScaledVector(right,(mid.x-lastMid.x)*s);
-      target.y+=(mid.y-lastMid.y)*s;
+  const ids = Object.keys(tp);
+  if(ids.length === 1){
+    const t = e.changedTouches[0], p = tp[t.identifier];
+    if(!p) return;
+    camTh -= (t.clientX - p.x) * 0.0030;
+    camPh -= (t.clientY - p.y) * 0.0030;
+    p.x = t.clientX; p.y = t.clientY;
+  } else if(ids.length === 2){
+    for(const t of e.changedTouches){
+      const p = tp[t.identifier];
+      if(p){ p.x = t.clientX; p.y = t.clientY; }
     }
-    lastDist=dist;lastMid=mid;
+    const a = tp[ids[0]], b = tp[ids[1]];
+    const d = Math.hypot(a.x-b.x, a.y-b.y);
+    const m = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+    if(pDist > 0) camR *= pDist / d;
+    if(pMid){
+      const s = camR * 0.0009;
+      const fwd = new THREE.Vector3().subVectors(camera.position, target).normalize();
+      const right = new THREE.Vector3().crossVectors(camera.up, fwd).normalize();
+      target.addScaledVector(right, (m.x - pMid.x) * s);
+      target.y += (m.y - pMid.y) * s;
+    }
+    pDist = d; pMid = m;
   }
   updateCam();
-},{passive:false});
-canvas.addEventListener("touchend",e=>{for(const t of e.changedTouches)delete touches[t.identifier];lastMid=null;},{passive:false});
+}, {passive:false});
+
+canvas.addEventListener("touchend", e => {
+  for(const t of e.changedTouches) delete tp[t.identifier];
+  if(Object.keys(tp).length < 2){ pMid = null; pDist = 0; }
+}, {passive:false});
+
 /* マウス（PC確認用） */
-let mdown=false,mx=0,my=0;
-canvas.addEventListener("mousedown",e=>{mdown=true;mx=e.clientX;my=e.clientY;});
-addEventListener("mouseup",()=>mdown=false);
-addEventListener("mousemove",e=>{if(!mdown)return;camTheta-=(e.clientX-mx)*.006;camPhi-=(e.clientY-my)*.006;mx=e.clientX;my=e.clientY;updateCam();});
-canvas.addEventListener("wheel",e=>{camR*=e.deltaY>0?1.1:0.9;updateCam();},{passive:true});
+let md = false, mx = 0, my = 0;
+canvas.addEventListener("mousedown", e => { md = true; mx = e.clientX; my = e.clientY; });
+addEventListener("mouseup", () => md = false);
+addEventListener("mousemove", e => {
+  if(!md) return;
+  camTh -= (e.clientX - mx) * 0.004;
+  camPh -= (e.clientY - my) * 0.004;
+  mx = e.clientX; my = e.clientY;
+  updateCam();
+});
+canvas.addEventListener("wheel", e => {
+  camR *= e.deltaY > 0 ? 1.08 : 0.92; updateCam();
+}, {passive:true});
 
 /* ===== UI ===== */
-const $=id=>document.getElementById(id);
-function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;
-  clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.opacity=0,3000);}
-$("bUA").onclick=()=>{$("bUA").classList.add("on");$("bLA").classList.remove("on");build("UA1");toast("UA1 表示（上層 上り線）");};
-$("bLA").onclick=()=>{$("bLA").classList.add("on");$("bUA").classList.remove("on");build("LA1");toast("LA1 表示（下層 下り線）");};
-$("bAnchor").onclick=function(){showAnchor=!showAnchor;this.classList.toggle("on",showAnchor);
-  if(root.userData.anchors)root.userData.anchors.visible=showAnchor;};
-$("bWire").onclick=function(){wire=!wire;this.classList.toggle("on",wire);applyWire();};
-$("bExplode").onclick=function(){exploded=!exploded;this.classList.toggle("on",exploded);applyExplode();
-  toast(exploded?"分解表示":"組立表示");};
-$("bReset").onclick=()=>fitCamera();
+const $ = id => document.getElementById(id);
+let toastTm = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => t.style.opacity = 0, 3000);
+}
+
+$("tUA").onclick = () => {
+  $("tUA").classList.add("on"); $("tLA").classList.remove("on");
+  build("UA1"); toast(SPEC.UA1.label);
+};
+$("tLA").onclick = () => {
+  $("tLA").classList.add("on"); $("tUA").classList.remove("on");
+  build("LA1"); toast(SPEC.LA1.label);
+};
+document.querySelectorAll("[data-v]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-v]").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    setView(b.dataset.v);
+  };
+});
+$("bExp").onclick = function(){
+  state.exploded = !state.exploded;
+  this.classList.toggle("on", state.exploded);
+  applyAll(); toast(state.exploded ? "分解表示" : "組立表示");
+};
+$("bWire").onclick = function(){
+  state.wire = !state.wire;
+  this.classList.toggle("on", state.wire);
+  applyAll();
+};
+$("bPier").onclick = function(){
+  state.pier = !state.pier;
+  this.classList.toggle("on", !state.pier);
+  applyAll(); toast(state.pier ? "橋脚 表示" : "橋脚 非表示");
+};
 
 /* ===== リサイズ・更新チェック ===== */
 function resize(){
-  renderer.setSize(innerWidth,innerHeight,false);
-  camera.aspect=innerWidth/innerHeight;
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
-addEventListener("resize",resize);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)resize();});
+addEventListener("resize", resize);
+addEventListener("orientationchange", () => setTimeout(resize, 200));
+document.addEventListener("visibilitychange", () => { if(!document.hidden) resize(); });
 
 /* ===== 起動 ===== */
 resize();
 build("UA1");
-(function loop(){requestAnimationFrame(loop);renderer.render(scene,camera);})();
+setView("iso");
+document.querySelector('[data-v="iso"]').classList.add("on");
+(function loop(){ requestAnimationFrame(loop); renderer.render(scene, camera); })();
 </script>
 </body>
 </html>
